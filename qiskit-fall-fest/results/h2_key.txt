@@ -1,0 +1,5 @@
+Challenge 1: shortest answer S, H, Y, S (4 cards)
+Challenge 2: shortest answer S, Y, H, S (4 cards)
+Challenge 3: shortest answer S, S, H, S (4 cards)
+Challenge 4: shortest answer S, S, S, H, S (5 cards)
+Challenge 5: shortest answer H, S, S, H, S, H (6 cards)

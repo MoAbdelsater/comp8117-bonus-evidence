@@ -1,0 +1,125 @@
+WHITEBOARD DEFENSE CHECK: the moabdelsater.com signature animation
+Run Dec 20, 2026. Judge for "See": the running site. Judge for "Why": the record written at
+build time (code comments, local/signature/README.md, decision 0015), a desk check of the source.
+
+SYSTEM
+- Signature component (src/components/Signature, built Nov 22, 2026, custom A Nov 24), shipped
+  on https://moabdelsater.com/ (live CSS checked against the source on Dec 20: identical rules).
+- Hero: "Mo Abdelsater", 186 brush strokes (SVG paths in a mask), each a CSS animation of
+  stroke-dashoffset with its own delay (--d) and duration (--t), written once on load.
+  Navbar: " Abdelsater", CSS transitions, written back in on scroll up.
+- Hero stroke durations (signature-data.ts x HERO speed 0.42): mean 7.3 ms, max 17.6 ms.
+
+PREDICTIONS
+- File: data/experiments/0 - Predictions (Mo, closed book).md. Mo started 3:27 PM, closed book.
+  12 items offered; Mo answered 4 (B1, B2, C1, C2) and stopped. C3 to C10 unanswered, unscored.
+- Frozen before the first run: 2026-12-20 15:47:05 EST, SHA-256
+  264d2a778e84326d6685cd5b154aa358e535090cfd6553b85fdbb0377d1da28d
+  (results/predictions-frozen.txt).
+- Scoring rules were fixed in the sheet before the runs. One rule was added after the runs and
+  is applied conservatively: a numeric "See" answer holds within 10%.
+
+HARNESS
+- data/experiments/defense_harness.mjs: headless Microsoft Edge 159.0.4402.72 over the Chrome
+  DevTools Protocol, viewport 1280x800, screenshots of the hero signature at 2x. Each change is
+  applied in the page as the DOM or CSS equivalent of the source change; a computed-style check
+  confirms each one took effect (timings.json, "computed").
+- Hero: all 186 animations paused and seeked to 49 instants (0 to 2,400 ms, every 50 ms) and to
+  the first instant (delay + 1 ms) of the first 40 distinct stroke starts.
+- data/experiments/analyze_frames.py: ink pixels (grey < 160) per frame; coverage = ink / ink of
+  the shipped finished name (58,009 px); differences = pixels that differ from the shipped
+  version at the same instant.
+
+RESULTS
+B1. Time from page load to the hero's last stroke.
+  Measured: last stroke ends 2,110 ms after the animations start (identical in 5 loads);
+  the animations start 123 to 498 ms after navigation start, so 2,233 to 2,608 ms from
+  navigation start (mean 2,392). Coverage reaches 99.5% at 2,100 ms.
+  Prediction "2 seconds": 5% under the component clock, 10% to 23% under page load.
+  See: partly (held on the component clock; outside 10% from page load in 4 of 5 loads).
+  Why "A stroke speed variable": partly. Record (timing.ts): delay 0.25 s + speed 0.42 x the
+  reference pen timing, then crossbar pauses (0.12 s) and durations (0.07 s), which speed
+  does not scale.
+  Record drift: timing.ts says "about 2.1 s" (holds); decision 0015 says "about 3 s" (stale).
+
+B2. Reduced motion (prefers-reduced-motion: reduce, emulated).
+  Hero: 0 animations; right after load the name is 100.0% of the finished ink.
+  Navbar on scroll up: 9,542 of 9,544 px at 30 ms, complete at 400 ms; with motion allowed,
+  2,520 px at 30 ms, 6,364 at 800 ms, 9,311 at 1,500 ms, complete at 2,600 ms.
+  Prediction "Final view, without a write signature": See held (hero stated; navbar implied).
+  Why "The code respects the OS setting": matches (Signature.css and Navbar.css media queries;
+  0015: "Reduced-motion users get the finished name").
+  Record drift: 0015 says the navbar writes in "about 1.3 s"; timing.ts says "about 2.1 s";
+  measured: 97.6% at 1,500 ms, 100% at 2,600 ms (sampled).
+
+C1. pathLength={1} removed (computed: pathLength null).
+  Finished name identical (0 px). Coverage curve within 1% of the shipped one at all 49
+  instants; complete at 2,100 ms in both. Largest difference: 597 px at 250 ms (the first
+  stroke appears whole instead of being drawn). At stroke starts, 34 of 40 instants differ
+  (max 457 px): each stroke appears whole at its start time.
+  Mechanism: without pathLength, the dash pattern "1 2" is in user units; the round caps of
+  1-unit dashes overlap into a solid stroke, and the offset animation moves it by 1 unit.
+  Prediction "The timing would break, it wouldn't be calibrated to our length. It might also
+  break as in, it would only animate one pixel at the start of the animation."
+  See: partly (the one-unit mechanism is right; timing did not break; the visible effect is
+  under 1% of the ink at any instant, because strokes last 7.3 ms on average).
+  Why "To calibrate the path size/distance": matches (Signature.css comment: pathLength=1 makes
+  the dash pattern "the whole stroke, then a gap longer than it").
+
+C2. stroke-dasharray 1 2 changed to 1 1 (computed: 1px, 1px).
+  0 px difference at all 49 instants and all 40 stroke starts; finished name identical.
+  Prediction "Humanlike signature with waiting time/gaps": See failed.
+  Why "Increase the gaps": matches the record's wording ("a gap longer than it"); the record
+  gives no reason for the longer gap.
+
+SCORES (4 items)
+  See: 1 held (B2), 2 partly (B1, C1), 1 failed (C2).
+  Why: 3 match (B2, C1, C2), 1 partly (B1).
+  Confidence: B1, B2, C1 "likely" (1 held, 2 partly); C2 "guess" (failed).
+  Expected totals: left blank on the sheet.
+
+EXPLORATORY (not predicted; run after scoring, results-explore/)
+  X1 = visibility: hidden removed from the writing rule (computed: visible).
+  X2 = X1 together with dasharray 1 1.
+  Both: 0 px difference at all 49 instants and all 40 stroke starts.
+  Engine check (results-engines/dash-test.html): a 500-unit line, width 40, round caps,
+  pathLength 1, dashoffset 1, no visibility rule. Dark pixels: dasharray 1 2 undrawn = 0;
+  dasharray 1 1 undrawn = 0; control 1 2 drawn = 21,268. Same in Edge 159.0.4402.72 and
+  Firefox 162.0.1. Safari not tested (no macOS device).
+  Reading: the record says strokes stay hidden "so the round pen tip doesn't show early"; in
+  two of the three major engines neither visibility: hidden nor the longer gap is needed for
+  that. Both stay as insurance for an untested engine.
+
+LIMITS
+- Four items, one system, one person; Mo chose to stop after four of twelve.
+- Changes are applied in the page (DOM or CSS), not rebuilt from source; equivalent for these
+  four, confirmed by computed styles.
+- One machine, headless Edge; navbar frames sampled at 6 instants on the real clock.
+- The "Why" judge is the build-time record, which was written with AI help and is partly
+  stale (two timing claims in 0015).
+- Tested 4 weeks after the system was built.
+
+FILES
+  data/experiments/0 - Predictions (Mo, closed book).md   predictions (frozen)
+  data/experiments/defense_harness.mjs                     harness
+  data/experiments/analyze_frames.py                       analysis
+  data/experiments/results/                                timings.json, analysis.json, frames/
+  data/experiments/results-explore/                        X1, X2
+  data/experiments/results-engines/                        engine check page and screenshots
+
+Correction (Dec 20, 2026, after the report draft): decision 0015 holds both timing
+claims. Its first section (Nov 22) says hero "about 3 s" and navbar "about 1.3 s"; its
+"Custom capital A (2026-11-24)" update says the hero went from about 3.4 s to about
+2.1 s and the navbar keeps its speed at about 2.1 s. The first section was never
+corrected, so the record contradicts itself; the comments in timing.ts agree with the
+update. Scores are unchanged (B1 and B2 Why were scored against timing.ts and the
+reduced-motion line). Quoted lines: build-record-excerpts.md.
+
+Correction (Dec 20, 2026, found while preparing the evidence repository): the prediction
+sheet was saved once more at 15:47:44, 39 s after the freeze and before Mo saw any result,
+adding an answer to C3 ("See: Fixed solid signature with no animation / Why: The text is
+hidden until it's written by the pen / Confidence: Likely"). With the C3 fields blanked,
+the file reproduces the frozen hash 264d2a77...1da28d exactly
+(experiments/results/predictions-at-freeze.md), so C3 is the only post-freeze change.
+C3 stays unscored. X1 is the C3 change: 0 px difference, so the late See answer would
+have failed.

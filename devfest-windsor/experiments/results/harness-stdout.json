@@ -1,0 +1,77 @@
+{
+  "B1": [
+    {
+      "animations": 186,
+      "pens": 186,
+      "startMin": 498.09999999999997,
+      "startMax": 498.09999999999997,
+      "lastEnd": 2110,
+      "firstDelay": 250,
+      "loadEventEnd": 679.1000000238419
+    },
+    {
+      "animations": 186,
+      "pens": 186,
+      "startMin": 321.40000000000003,
+      "startMax": 321.40000000000003,
+      "lastEnd": 2110,
+      "firstDelay": 250,
+      "loadEventEnd": 391.2000000476837
+    },
+    {
+      "animations": 186,
+      "pens": 186,
+      "startMin": 305.56600000000003,
+      "startMax": 305.56600000000003,
+      "lastEnd": 2110,
+      "firstDelay": 250,
+      "loadEventEnd": 474.2999999523163
+    },
+    {
+      "animations": 186,
+      "pens": 186,
+      "startMin": 123.39999999999999,
+      "startMax": 123.39999999999999,
+      "lastEnd": 2110,
+      "firstDelay": 250,
+      "loadEventEnd": 188.5
+    },
+    {
+      "animations": 186,
+      "pens": 186,
+      "startMin": 159.3,
+      "startMax": 159.3,
+      "lastEnd": 2110,
+      "firstDelay": 250,
+      "loadEventEnd": 208.29999995231628
+    }
+  ],
+  "B2": [
+    {
+      "heroAnimations": 0,
+      "scrolledClass": "logo-wordmark scrolled",
+      "navFrames": [
+        30,
+        150,
+        400,
+        800,
+        1500,
+        2600
+      ],
+      "expandedClass": "logo-wordmark "
+    },
+    {
+      "heroAnimations": 186,
+      "scrolledClass": "logo-wordmark scrolled",
+      "navFrames": [
+        30,
+        150,
+        400,
+        800,
+        1500,
+        2600
+      ],
+      "expandedClass": "logo-wordmark "
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+variant=F1a-two-shopper-test
+tests=TwoShopperBasketTest
+  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+  ------------------------------------------------------------------------
+  changed: ?? src/test/java/groceryessentials/web/TwoShopperBasketTest.java
+
+variant=F1b-two-shopper-test-vs-E3d
+tests=TwoShopperBasketTest
+  Failures:
+  TwoShopperBasketTest.oneShoppersItemNeverAppearsInAnotherShoppersBasket:72 shopper B must not see shopper A's item ==> expected: <0> but was: <1>
+  Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+  ------------------------------------------------------------------------
+  changed: src/main/java/groceryessentials/web/GroceryWebApplication.java | 1 - 1 file changed, 1 deletion(-) M src/main/java/groceryessentials/web/GroceryWebApplication.java ?? src/test/java/groceryessentials/web/TwoShopperBasketTest.java
+
+variant=F2-stores-from-enum-vs-E5b
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=6 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: NO_FRILLS, Bonne Maman Strawberry Jam 250 ml)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+search 'Bonne Maman Strawberry Jam' status=200 occurrences of 'No Frills'=3
+search 'Bonne Maman Strawberry Jam' status=200 occurrences of 'NO_FRILLS'=6
+landing page occurrences of 'No Frills'=1
+landing page occurrences of 'NO_FRILLS'=2
+  changed: src/main/java/groceryessentials/model/Store.java | 3 +++ src/main/java/groceryessentials/web/ShopController.java | 7 +------ 2 files changed, 4 insertions(+), 6 deletions(-) M src/main/java/groceryessentials/model/Store.java M src/main/java/groceryessentials/web/ShopController.java ?? data/nofrills_products.csv
+
+variant=F3-full-suite-with-both-fixes
+tests=ALL
+  Tests run: 550, Failures: 0, Errors: 0, Skipped: 1
+  ------------------------------------------------------------------------
+  changed: src/main/java/groceryessentials/web/ShopController.java | 7 +------ 1 file changed, 1 insertion(+), 6 deletions(-) M src/main/java/groceryessentials/web/ShopController.java ?? src/test/java/groceryessentials/web/TwoShopperBasketTest.java
+

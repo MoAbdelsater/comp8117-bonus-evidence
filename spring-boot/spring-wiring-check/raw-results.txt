@@ -1,0 +1,152 @@
+variant=V0-baseline
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=6 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: FOOD_BASICS, Natural Spring Water)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+  changed: 
+
+variant=E1a-service-outside-scan
+parameterNamesCompiledIn=true
+startup=FAILED
+  cause[0]=org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'shopController' defined in file [<copy>\target\classes\groceryessentials\web\ShopController.class]: Unsatisfied dependency expressed through constructor parameter 2: No qualifying bean of type 'groceryessentials.service.PriceAlerts' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+  cause[1]=org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'groceryessentials.service.PriceAlerts' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+  changed: src/main/java/groceryessentials/web/ShopController.java | 3 ++- 1 file changed, 2 insertions(+), 1 deletion(-) M src/main/java/groceryessentials/web/ShopController.java ?? src/main/java/groceryessentials/service/PriceAlerts.java
+
+variant=E1b-scan-widened
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=7 [groceryWebApplication, priceAlerts, shopController, shopLabels, groceryTracker, pageLookup, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: FOOD_BASICS, Natural Spring Water)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+  changed: src/main/java/groceryessentials/web/GroceryWebApplication.java | 2 +- src/main/java/groceryessentials/web/ShopController.java | 3 ++- 2 files changed, 3 insertions(+), 2 deletions(-) M src/main/java/groceryessentials/web/GroceryWebApplication.java M src/main/java/groceryessentials/web/ShopController.java ?? src/main/java/groceryessentials/service/PriceAlerts.java
+
+variant=E2a-two-pagelookups
+parameterNamesCompiledIn=true
+startup=FAILED
+  cause[0]=org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'shopController' defined in file [<copy>\target\classes\groceryessentials\web\ShopController.class]: Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'groceryTracker' defined in groceryessentials.web.GroceryWebApplication: Unsatisfied dependency expressed through method 'groceryTracker' parameter 1: No qualifying bean of type 'groceryessentials.search.PageLookup' available: expected single matching bean but found 2: pageLookup,emptyPages
+  cause[1]=org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'groceryTracker' defined in groceryessentials.web.GroceryWebApplication: Unsatisfied dependency expressed through method 'groceryTracker' parameter 1: No qualifying bean of type 'groceryessentials.search.PageLookup' available: expected single matching bean but found 2: pageLookup,emptyPages
+  cause[2]=org.springframework.beans.factory.NoUniqueBeanDefinitionException: No qualifying bean of type 'groceryessentials.search.PageLookup' available: expected single matching bean but found 2: pageLookup,emptyPages
+  changed: src/main/java/groceryessentials/web/GroceryWebApplication.java | 5 +++++ 1 file changed, 5 insertions(+) M src/main/java/groceryessentials/web/GroceryWebApplication.java
+
+variant=E2b-primary
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=7 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, emptyPages, basket]
+pageLookupBeans=[pageLookup, emptyPages]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: FOOD_BASICS, Natural Spring Water)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+  changed: src/main/java/groceryessentials/web/GroceryWebApplication.java | 6 ++++++ 1 file changed, 6 insertions(+) M src/main/java/groceryessentials/web/GroceryWebApplication.java
+
+variant=E2c-name-match
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=7 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, emptyPages, basket]
+pageLookupBeans=[pageLookup, emptyPages]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: FOOD_BASICS, Natural Spring Water)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+  changed: src/main/java/groceryessentials/web/GroceryWebApplication.java | 9 +++++++-- 1 file changed, 7 insertions(+), 2 deletions(-) M src/main/java/groceryessentials/web/GroceryWebApplication.java
+
+variant=E2d-name-match-no-parameters
+parameterNamesCompiledIn=false
+startup=FAILED
+  cause[0]=org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'shopController' defined in file [<copy>\target\classes\groceryessentials\web\ShopController.class]: Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'groceryTracker' defined in groceryessentials.web.GroceryWebApplication: Unsatisfied dependency expressed through method 'groceryTracker' parameter 1: No qualifying bean of type 'groceryessentials.search.PageLookup' available: expected single matching bean but found 2: pageLookup,emptyPages
+  cause[1]=org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'groceryTracker' defined in groceryessentials.web.GroceryWebApplication: Unsatisfied dependency expressed through method 'groceryTracker' parameter 1: No qualifying bean of type 'groceryessentials.search.PageLookup' available: expected single matching bean but found 2: pageLookup,emptyPages
+  cause[2]=org.springframework.beans.factory.NoUniqueBeanDefinitionException: No qualifying bean of type 'groceryessentials.search.PageLookup' available: expected single matching bean but found 2: pageLookup,emptyPages
+  changed: pom.xml | 5 +++++ src/main/java/groceryessentials/web/GroceryWebApplication.java | 9 +++++++-- 2 files changed, 12 insertions(+), 2 deletions(-) M pom.xml M src/main/java/groceryessentials/web/GroceryWebApplication.java
+
+variant=E2e-baseline-no-parameters
+parameterNamesCompiledIn=false
+startup=OK
+applicationBeans=6 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=500 basketHeader=not shown
+A GET / body starts: <!doctype html> <!-- Spring Boot shows this page for every error (bad address values, unknown pages, failures), instead of its default error page. Mohamed Abdel
+  changed: pom.xml | 5 +++++ 1 file changed, 5 insertions(+) M pom.xml
+
+variant=E3a-direct-basket-proxy-no
+parameterNamesCompiledIn=true
+startup=FAILED
+  cause[0]=org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'shopController' defined in file [<copy>\target\classes\groceryessentials\web\ShopController.class]: Unsatisfied dependency expressed through constructor parameter 1: Error creating bean with name 'basket': Scope 'session' is not active for the current thread; consider defining a scoped proxy for this bean if you intend to refer to it from a singleton
+  cause[1]=org.springframework.beans.factory.support.ScopeNotActiveException: Error creating bean with name 'basket': Scope 'session' is not active for the current thread; consider defining a scoped proxy for this bean if you intend to refer to it from a singleton
+  cause[2]=java.lang.IllegalStateException: No thread-bound request found: Are you referring to request attributes outside of an actual web request, or processing a request outside of the originally receiving thread? If you are actually operating within a web request and still receive this message, your code is probably running outside of DispatcherServlet: In this case, use RequestContextListener or RequestContextFilter to expose the current request.
+  changed: .../java/groceryessentials/web/ShopController.java | 18 +++++++++--------- 1 file changed, 9 insertions(+), 9 deletions(-) M src/main/java/groceryessentials/web/ShopController.java
+
+variant=E3b-direct-basket-default-proxy
+parameterNamesCompiledIn=true
+startup=FAILED
+  cause[0]=org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'shopController' defined in file [<copy>\target\classes\groceryessentials\web\ShopController.class]: Unsatisfied dependency expressed through constructor parameter 1: Error creating bean with name 'basket' defined in BeanDefinition defined in groceryessentials.web.GroceryWebApplication: Could not generate CGLIB subclass of class groceryessentials.model.Basket: Common causes of this problem include using a final class or a non-visible class
+  cause[1]=org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'basket' defined in BeanDefinition defined in groceryessentials.web.GroceryWebApplication: Could not generate CGLIB subclass of class groceryessentials.model.Basket: Common causes of this problem include using a final class or a non-visible class
+  cause[2]=org.springframework.aop.framework.AopConfigException: Could not generate CGLIB subclass of class groceryessentials.model.Basket: Common causes of this problem include using a final class or a non-visible class
+  cause[3]=java.lang.IllegalArgumentException: Cannot subclass final class groceryessentials.model.Basket
+  changed: .../groceryessentials/web/GroceryWebApplication.java | 2 +- .../java/groceryessentials/web/ShopController.java | 18 +++++++++--------- 2 files changed, 10 insertions(+), 10 deletions(-) M src/main/java/groceryessentials/web/GroceryWebApplication.java M src/main/java/groceryessentials/web/ShopController.java
+
+variant=E3c-direct-basket-proxy-not-final
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=7 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, scopedTarget.basket, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: FOOD_BASICS, Natural Spring Water)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+  changed: src/main/java/groceryessentials/model/Basket.java | 2 +- .../groceryessentials/web/GroceryWebApplication.java | 2 +- .../java/groceryessentials/web/ShopController.java | 18 +++++++++--------- 3 files changed, 11 insertions(+), 11 deletions(-) M src/main/java/groceryessentials/model/Basket.java M src/main/java/groceryessentials/web/GroceryWebApplication.java M src/main/java/groceryessentials/web/ShopController.java
+
+variant=E3d-singleton-basket
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=6 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: FOOD_BASICS, Natural Spring Water)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=1
+  changed: src/main/java/groceryessentials/web/GroceryWebApplication.java | 1 - 1 file changed, 1 deletion(-) M src/main/java/groceryessentials/web/GroceryWebApplication.java
+
+variant=E4-self-invocation
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=7 [groceryWebApplication, probeCache, shopController, shopLabels, groceryTracker, pageLookup, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: FOOD_BASICS, Natural Spring Water)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+probeCache isAopProxy=true class=groceryessentials.web.ProbeCache$$SpringCGLIB$$0
+cache: 2 calls from outside, same key -> method body ran 1 time(s)
+cache: 1 outer call making 2 inner calls, same key -> method body ran 2 time(s)
+  changed: ?? src/test/java/groceryessentials/web/ProbeCache.java
+
+variant=E5a-sixth-store-enum-only
+build=FAILED (compile)
+  src/main/java/groceryessentials/model/Store.java:[16,16] the switch expression does not cover all possible input values
+  src/main/java/groceryessentials/model/Store.java:[26,16] the switch expression does not cover all possible input values
+  src/main/java/groceryessentials/model/Store.java:[16,16] the switch expression does not cover all possible input values
+  src/main/java/groceryessentials/model/Store.java:[26,16] the switch expression does not cover all possible input values
+  changed: src/main/java/groceryessentials/model/Store.java | 1 + 1 file changed, 1 insertion(+) M src/main/java/groceryessentials/model/Store.java
+
+variant=E5b-sixth-store-cases-and-csv
+parameterNamesCompiledIn=true
+startup=OK
+applicationBeans=6 [groceryWebApplication, shopController, shopLabels, groceryTracker, pageLookup, basket]
+pageLookupBeans=[pageLookup]
+A GET / status=200 basketHeader=0
+A POST /basket/items status=302 (offer: NO_FRILLS, Bonne Maman Strawberry Jam 250 ml)
+A GET /basket status=200 basketHeader=1
+B GET /basket status=200 basketHeader=0
+search 'Bonne Maman Strawberry Jam' status=200 occurrences of 'No Frills'=1
+search 'Bonne Maman Strawberry Jam' status=200 occurrences of 'NO_FRILLS'=2
+landing page occurrences of 'No Frills'=0
+landing page occurrences of 'NO_FRILLS'=0
+  changed: src/main/java/groceryessentials/model/Store.java | 3 +++ 1 file changed, 3 insertions(+) M src/main/java/groceryessentials/model/Store.java ?? data/nofrills_products.csv
+

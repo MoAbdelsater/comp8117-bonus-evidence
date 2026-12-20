@@ -1,0 +1,26 @@
+Predictions, written Dec 12, 2026, before any variant was run.
+Target: scratch copy of GroceryPriceComparison/grocery-essentials (Spring Boot 3.5.16, Spring Framework 6.2.x, JDK 17.0.14). Team repo not changed.
+
+E1 Component scanning (W9 note: "a component outside the scanned packages is never registered")
+ a. A new @Service class in groceryessentials.service, injected into ShopController: startup fails, no bean of that type (the @SpringBootApplication class sits in groceryessentials.web, so only that package is scanned).
+ b. Same, with scanBasePackages = "groceryessentials": starts; no other application bean is added (no other annotated class outside web).
+
+E2 Autowiring with two candidates (W9 plan, item 1: "startup fails with an ambiguity error, and @Primary fixes it with zero changes to the class that uses them")
+ a. Second PageLookup bean, consumer parameter named "pages" (matches neither bean): startup fails, NoUniqueBeanDefinitionException.
+ b. a + @Primary on the original bean: starts, 0 changes to the consumer.
+ c. a + consumer parameter renamed to "pageLookup" (the bean's name), no @Primary: starts (match by name).
+ d. c compiled without -parameters: startup fails again (Spring 6.1+ reads parameter names only from -parameters metadata).
+ e. Baseline compiled without -parameters: starts (single candidates match by type), but the first web request fails (@RequestParam without explicit names).
+
+E3 The session basket (Basket is final; bean is @SessionScope(proxyMode = NO); controller uses ObjectProvider<Basket>)
+ a. Inject Basket directly into the singleton controller, proxy still NO: startup fails (no session scope active at startup).
+ b. a + default scoped proxy (TARGET_CLASS): startup fails (CGLIB cannot subclass a final class).
+ c. b + Basket not final: starts; shopper A's item is not in shopper B's basket.
+ d. Baseline with @SessionScope removed (singleton): starts; shopper B sees shopper A's item. No existing test fails that did not already fail at baseline.
+
+E4 Self-invocation (W9 plan, item 2: "no log entry for the inner call"; proxy-based @Cacheable used as the advised method)
+ Two external calls with the same key: the method body runs once. One method calling the cached method twice on the same object: the body runs twice.
+
+E5 Adding a sixth store (OCP)
+ a. Enum constant added, nothing else: compile fails at the 2 switch expressions in Store.java only.
+ b. Switch cases added and a flat CSV for the store in data/: its products appear in search results; it is missing from the retailer filter (hard-coded list in ShopController).

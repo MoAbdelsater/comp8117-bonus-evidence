@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- Engine check: does an undrawn stroke (dashoffset 1, pathLength 1, round caps)
+     paint anything? Rows: dasharray 1 2 undrawn, 1 1 undrawn, 1 2 drawn (control). -->
+<html><body style="margin:0;background:#fff">
+<svg width="600" height="300" viewBox="0 0 600 300">
+  <g fill="none" stroke="#000" stroke-width="40" stroke-linecap="round">
+    <path d="M50 50 L550 50" pathLength="1" style="stroke-dasharray:1 2;stroke-dashoffset:1"/>
+    <path d="M50 150 L550 150" pathLength="1" style="stroke-dasharray:1 1;stroke-dashoffset:1"/>
+    <path d="M50 250 L550 250" pathLength="1" style="stroke-dasharray:1 2;stroke-dashoffset:0"/>
+  </g>
+</svg></body></html>

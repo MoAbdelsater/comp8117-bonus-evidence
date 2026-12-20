@@ -1,0 +1,12 @@
+Predictions for the two fixes recommended in Section 6 of the report, written Dec 13, 2026, before the first run.
+Same scratch copy and harness as Dec 12 (run_variants.py, variants F1a to F3). The team repository is not touched.
+
+F1a  TwoShopperBasketTest on the unchanged application: passes (A sees 1, B sees 0).
+F1b  TwoShopperBasketTest with @SessionScope removed (E3d): fails on shopper B, expected 0 but was 1.
+     This is the fault that all 548 team tests missed on Dec 12.
+F2   Store list built from Store.values(), with the sixth store of E5b: "No Frills" now appears on the
+     landing page (Dec 12: 0 occurrences) and more often on the search page (Dec 12: 1, the result card only),
+     because the retailer filter and the "Best at each store" panel both read the same list.
+F3   Full suite with both fixes on the unchanged application: 550 tests (548 team + probe + the new test),
+     0 failures. Cost to check: the store list now follows the enum's declaration order (alphabetical),
+     not the hand-written order; I expect no team test to depend on that order.

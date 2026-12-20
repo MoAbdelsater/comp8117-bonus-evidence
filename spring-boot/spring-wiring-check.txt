@@ -1,0 +1,65 @@
+Spring wiring check, ACC grocery app (evidence for the Spring Boot bonus report)
+
+Run: Sat Dec 12, 2026, on a copy of GroceryPriceComparison/grocery-essentials without the 3 GB of saved store pages (the team repo was not changed).
+Stack: Spring Boot 3.5.16 (spring-boot-starter-parent), Spring Framework 6.2.x, OpenJDK 17.0.14 (Microsoft build), Maven 3.9.9 offline.
+Files in spring-wiring-check/: predictions-2026-12-12.txt (written before any run), SpringProbeTest.java (the probe), run_variants.py (applies each change, runs the probe), raw-results.txt (probe output, every variant). Added Dec 13: TwoShopperBasketTest.java, predictions-2026-12-13.txt, raw-results-fixes.txt (the two fixes, F1 to F3).
+
+Method
+- One change per variant, applied to a clean copy, then a clean build.
+- The probe starts the real application the way WebFlowTest does (SpringApplication.run, free port), records whether start-up succeeds and the exception chain if not, then plays two shoppers with separate cookie jars: shopper A adds one offer, both open /basket, and the header count ("Basket · N") is read for each.
+- Predictions E2a, E2b and E4 are the ones in my week 9 plan. E1, E2c to E2e, E3 and E5 were written on Dec 12 before the first run.
+
+How the app is wired (baseline)
+- @SpringBootApplication on GroceryWebApplication in package groceryessentials.web, so only that package is scanned.
+- Three @Bean methods: groceryTracker(@Value data dir, PageLookup pages), pageLookup(@Value data dir), basket() with @SessionScope(proxyMode = ScopedProxyMode.NO).
+- ShopController: constructor injection of GroceryTracker and ObjectProvider<Basket>; every handler calls baskets.getObject().
+- Basket is declared final.
+- Baseline (V0): starts; 6 application beans; shopper A basket 1, shopper B basket 0.
+
+Results (prediction -> result)
+E1 Component scanning
+ a. @Service PriceAlerts in groceryessentials.service, injected into ShopController -> start-up FAILED: NoSuchBeanDefinitionException, "No qualifying bean of type 'groceryessentials.service.PriceAlerts' available". HELD
+ b. a + scanBasePackages = "groceryessentials" -> starts; 7 beans, the only new one is priceAlerts. HELD
+E2 Two candidates of one type
+ a. second PageLookup bean "emptyPages"; consumer parameter named "pages" -> FAILED: NoUniqueBeanDefinitionException, "expected single matching bean but found 2: pageLookup,emptyPages". HELD
+ b. a + @Primary on pageLookup -> starts, consumer unchanged (0 lines). HELD
+ c. a + consumer parameter renamed "pageLookup", no @Primary -> starts (name match). HELD
+ d. c compiled with <parameters>false</parameters> -> FAILED, same NoUniqueBeanDefinitionException; probe confirms parameter names absent from the class file. HELD
+ e. baseline compiled with <parameters>false</parameters> -> starts (6 beans); first request GET / returns 500. Server log: "Name for argument of type [java.lang.String] not specified, and parameter name information not available via reflection. Ensure that the compiler uses the '-parameters' flag." The app's custom error page is what the shopper sees. HELD
+    Full suite with <parameters>false</parameters>: 549 run, 9 failures, all 9 in WebFlowTest (every test in the class). The existing suite catches e.
+ Where the flag comes from: spring-boot-starter-parent-3.5.16.pom, maven-compiler-plugin <parameters>true</parameters> (line 90). The team's pom does not mention it.
+E3 The session basket
+ a. Basket injected directly into the controller, proxyMode NO -> FAILED: ScopeNotActiveException, "Scope 'session' is not active for the current thread; consider defining a scoped proxy for this bean if you intend to refer to it from a singleton". HELD
+ b. a + default scoped proxy -> FAILED: "Could not generate CGLIB subclass of class groceryessentials.model.Basket", root cause "Cannot subclass final class groceryessentials.model.Basket". HELD
+ c. b + Basket not final -> starts; beans now include scopedTarget.basket; A 1, B 0. HELD
+ d. @SessionScope removed (one basket for the whole application) -> starts; A 1, B 1: shopper B sees shopper A's item. HELD
+    Full suite, baseline vs d: 549 tests run (548 team tests + the probe), 0 failures, 0 errors, 1 skipped, in both. No team test detects d. HELD
+    Why: no test uses two sessions. WebFlowTest sends GET requests only, so it never adds to a basket; ShopperBasketModelTest and GroceryTrackerEndToEndTest build Basket with new, outside the container.
+E4 Self-invocation (proxy-based @Cacheable on a test-only bean, ProbeCache)
+ Bean is a CGLIB proxy (ProbeCache$$SpringCGLIB$$0). Two calls from outside with the same key -> method body ran 1 time. One outer call making two inner calls with the same key -> body ran 2 times. HELD
+E5 A sixth store (NO_FRILLS)
+ a. enum constant only -> compile FAILED at Store.java lines 16 and 26 (the two switch expressions, label() and initials()), nothing else. HELD
+ b. a + the two cases + data/nofrills_products.csv (one row: Bonne Maman Strawberry Jam 250 ml at $4.49, copied from a Sobeys row) -> starts.
+    Search "Bonne Maman Strawberry Jam": No Frills is the "Best choice" result. HELD (appears)
+    Retailer filter: no No Frills checkbox. HELD (missing)
+    Not predicted: "Best at each store" panel has no No Frills column; the landing page says "14,481 products from 6 stores ready" and lists 5 stores.
+    Cause: ShopController passes a hard-coded list of 5 stores to the template; the filter and the per-store panel loop over it. CsvCombiner loads any flat CSV in data/, so the catalog itself picked the store up.
+
+Summary: 14 of 14 predictions held; 2 behaviours not predicted (E5b).
+The 9 changes that break the app, by where the fault shows: compiler 1 (E5a); start-up 5 (E1a, E2a, E2d, E3a, E3b); first request 1 (E2e, caught by WebFlowTest); nowhere 2 (E3d, E5b). The other 5 are fixes (E1b, E2b, E2c, E3c) and one demonstration (E4).
+
+Fixes for the two silent faults (run Sun Dec 13, 2026, same copy and harness; predictions-2026-12-13.txt written before the run; raw output in raw-results-fixes.txt)
+F1 Two-shopper test (TwoShopperBasketTest.java, 1 test: A adds an offer, A's basket must read 1 and B's 0)
+ a. unchanged app -> passes. HELD
+ b. with E3d (@SessionScope removed) -> fails: "shopper B must not see shopper A's item ==> expected: <0> but was: <1>". HELD
+F2 Store list built from Store.values() (one line in ShopController instead of the hand-written list of 5), with E5b's sixth store
+    -> "No Frills" on the landing page: 1 occurrence (E5b: 0); on the search page: 3 (E5b: 1, the result card only); "NO_FRILLS" 2 and 6 (E5b: 0 and 2). HELD
+F3 Full suite, unchanged app with F1 and F2 -> 550 run (548 team + probe + the new test), 0 failures, 0 errors, 1 skipped. HELD
+    Cost of F2: the stores now follow the enum's declaration order (alphabetical) instead of the hand-written order; no test depends on the order.
+Summary: 4 of 4 predictions held. Each silent fault now has a check: E3d fails a test; E5b's store shows up wherever the list is used.
+
+Limits
+- One application, one Spring version, single changes I chose (planted faults, as in mutation testing).
+- The predictions came from someone who had read the Spring documentation (week 9 desk check), so 14 of 14 mainly says the documentation describes the framework accurately.
+- The two-shopper probe checks one item and one page; it is not a load test.
+- E4 uses a test-only bean, not the app's own code.

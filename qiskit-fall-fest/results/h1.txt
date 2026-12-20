@@ -1,0 +1,19 @@
+Run: 2026-12-13 23:50 EST, qiskit 2.6.3
+H1a. Handout examples, both mappings
+  game  Z,X from blue on Awake -> Sleep: red, Awake: - (handout: red cat on Sleep)
+  Qiskit Awake=|1>: [-1.+0.j  0.+0.j]  matches handout: True
+  Qiskit Awake=|0>: [0.+0.j 1.+0.j]  matches handout: False
+  H,H  Awake=|1>: game Sleep: blue, Awake: -, matches Qiskit: True
+  H,H  Awake=|0>: game Sleep: blue, Awake: -, matches Qiskit: True
+
+H1b/H1c. Breadth-first search over every state reachable from a blue token on Sleep
+  reachable states: 48 (16 with one occupied position, 32 with both)
+  transitions checked: 240; equal to Qiskit up to a positive scale: 240
+  printed table entries used: 16 of 16
+  collisions of a one-colour with a two-colour token: 0
+  collisions NOT in the printed table: 4
+    blue+green + blue+green  first reached by H, S, H, S, H (5 cards)
+    blue+gold + blue+gold  first reached by X, H, S, H, S, H (6 cards)
+    gold+red + gold+red  first reached by H, Y, S, H, S, H (6 cards)
+    green+red + green+red  first reached by X, Z, H, S, H, S, H (7 cards)
+  shortest win from a blue token on Sleep: X

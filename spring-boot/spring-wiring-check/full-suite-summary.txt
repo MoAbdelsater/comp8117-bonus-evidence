@@ -1,0 +1,20 @@
+Full test suite runs, Dec 12, 2026 (mvn -o clean test, scratch copy; 549 = 548 team tests + the probe)
+
+== baseline ==
+Tests run: 549, Failures: 0, Errors: 0, Skipped: 1
+
+== singleton ==
+Tests run: 549, Failures: 0, Errors: 0, Skipped: 1
+
+== no-parameters ==
+Tests run: 549, Failures: 9, Errors: 0, Skipped: 1
+Tests run: 9, Failures: 9, Errors: 0, Skipped: 0, Time elapsed: 2.919 s <<< FAILURE! -- in groceryessentials.web.WebFlowTest
+groceryessentials.web.WebFlowTest.aDepartmentCanBeBrowsedWithoutASearch
+groceryessentials.web.WebFlowTest.aHugeSearchSentPastTheBoxLimitGetsTheMessageNotAServerError
+groceryessentials.web.WebFlowTest.anUnknownDepartmentShowsTheNormalHomePage
+groceryessentials.web.WebFlowTest.badValuesInTheAddressGetAFriendlyPage
+groceryessentials.web.WebFlowTest.markupInTheSearchIsShownAsText
+groceryessentials.web.WebFlowTest.outOfRangePageNumbersStillShowResults
+groceryessentials.web.WebFlowTest.resultCardsExplainTheMatchFromTheSavedProductPage
+groceryessentials.web.WebFlowTest.searchesWithNoLettersOrDigitsGetAClearMessage
+groceryessentials.web.WebFlowTest.unusualButValidSearchesGiveNormalResults

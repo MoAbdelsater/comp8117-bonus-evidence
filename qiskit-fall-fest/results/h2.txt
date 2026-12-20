@@ -1,0 +1,37 @@
+Run: 2026-12-19 20:32 EST, qiskit 2.6.3 (exact statevector as the judge)
+Challenge 1: S, H, Y, S -> Sleep: -, Awake: blue | traced:Sleep: empty, Awake: single blue token | correct (fewest cards)
+Challenge 2: S, S, S, H -> Sleep: -, Awake: blue | traced:Sleep: empty, Awake: single blue token | correct (fewest cards)
+Challenge 3: S, S, H, S -> Sleep: -, Awake: blue | traced:Sleep: empty, Awake: single blue token | correct (fewest cards)
+Challenge 4: S, S, S, H, S -> Sleep: -, Awake: blue | traced:Sleep: empty, Awake: single blue token | correct (fewest cards)
+Challenge 5: H, S, S, H, S, H -> Sleep: -, Awake: blue | traced:Sleep: empty, Awake: single blue token | correct (fewest cards)
+5 of 5 correct
+
+Engine state after each card (compared with the traces written in h2_challenges.md: all equal)
+Challenge 1
+  S: Sleep: red, Awake: red
+  H: Sleep: red, Awake: -
+  Y: Sleep: -, Awake: gold
+  S: Sleep: -, Awake: blue
+Challenge 2
+  S: Sleep: blue, Awake: blue
+  S: Sleep: blue, Awake: green
+  S: Sleep: blue, Awake: red
+  H: Sleep: -, Awake: blue
+Challenge 3
+  S: Sleep: gold, Awake: blue
+  S: Sleep: gold, Awake: green
+  H: Sleep: -, Awake: gold
+  S: Sleep: -, Awake: blue
+Challenge 4
+  S: Sleep: gold, Awake: gold
+  S: Sleep: gold, Awake: blue
+  S: Sleep: gold, Awake: green
+  H: Sleep: -, Awake: gold
+  S: Sleep: -, Awake: blue
+Challenge 5
+  H: Sleep: blue+green, Awake: green+red
+  S: Sleep: blue+green, Awake: gold+red
+  S: Sleep: blue+green, Awake: blue+gold
+  H: Sleep: blue, Awake: green
+  S: Sleep: blue, Awake: red
+  H: Sleep: -, Awake: blue
